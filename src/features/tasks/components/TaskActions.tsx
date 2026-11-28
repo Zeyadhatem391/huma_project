@@ -27,7 +27,13 @@ interface Props {
   onDelete: (id: TaskCardProps["id"]) => Promise<void>;
 }
 
+import Cookies from "js-cookie";
+
+const roles: string[] = JSON.parse(Cookies.get("roles") || "[]");
+
 export default function TaskActions({ task, onDelete }: Props) {
+  if (!roles.includes("Administrator")) return null;
+
   return (
     <div
       className="shrink-0"

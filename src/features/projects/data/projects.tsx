@@ -1,7 +1,7 @@
-import { ColumnDef } from "@tanstack/react-table";
+import { ColumnDef, Row } from "@tanstack/react-table";
 import { formatDate } from "@/shared/utils/formatDate";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Briefcase, File, Pencil } from "lucide-react";
+import { Briefcase, File } from "lucide-react";
 import DeleteProjectButton from "../components/DeleteProjectButton";
 import {
   Priority,
@@ -11,6 +11,9 @@ import {
 } from "@/shared/types/types";
 import { Projects } from "../api/getAllProjects";
 import UpdateProject from "../components/UpdateProject";
+import Cookies from "js-cookie";
+
+const roles: string[] = JSON.parse(Cookies.get("roles") || "[]");
 
 export const projectColumns: ColumnDef<Projects>[] = [
   {
@@ -49,7 +52,9 @@ export const projectColumns: ColumnDef<Projects>[] = [
 
       return (
         <span
-          className={`rounded-full px-3 py-1 text-sm font-medium capitalize ${statusStyles[status as ProjectStatus]}`}
+          className={`rounded-full px-3 py-1 text-sm font-medium capitalize ${
+            statusStyles[status as ProjectStatus]
+          }`}
         >
           {status.replace("-", " ")}
         </span>
@@ -66,7 +71,6 @@ export const projectColumns: ColumnDef<Projects>[] = [
       </div>
     ),
   },
-
   {
     accessorKey: "teams",
     header: "Teams",
@@ -99,7 +103,6 @@ export const projectColumns: ColumnDef<Projects>[] = [
       );
     },
   },
-
   {
     accessorKey: "priority",
     header: "Priority",
@@ -118,25 +121,28 @@ export const projectColumns: ColumnDef<Projects>[] = [
     },
   },
 
-  {
-    id: "actions",
-    header: "ACTIONS",
-    cell: ({ row }) => {
-      const action = row.original;
+  ...(roles.includes("Administrator")
+    ? [
+        {
+          id: "actions",
+          header: "ACTIONS",
+          cell: ({ row }: { row: Row<Projects> }) => {
+            const action = row.original;
 
-      return (
-        <div
-          className="flex items-center gap-2.5"
-          onClick={(e) => e.stopPropagation()}
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <UpdateProject project={action}/>
-
-          <DeleteProjectButton projectId={action.id} />
-        </div>
-      );
-    },
-  },
+            return (
+              <div
+                className="flex items-center gap-2.5"
+                onClick={(e) => e.stopPropagation()}
+                onMouseDown={(e) => e.stopPropagation()}
+              >
+                <UpdateProject project={action} />
+                <DeleteProjectButton projectId={action.id} />
+              </div>
+            );
+          },
+        } satisfies ColumnDef<Projects>,
+      ]
+    : []),
 ];
 
 export const tabs = [
